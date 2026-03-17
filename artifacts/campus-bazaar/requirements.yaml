@@ -1,0 +1,23 @@
+packages:
+  "framer-motion": "Animations and page transitions for a premium feel"
+  "date-fns": "Formatting message timestamps nicely"
+  "lucide-react": "Icons for UI elements"
+  "react-dropzone": "Drag and drop multi-image uploads for listings"
+  "embla-carousel-react": "Image carousel for viewing listing details"
+  "clsx": "Utility for conditionally joining classNames"
+  "tailwind-merge": "Utility for merging tailwind classes safely"
+  "react-hook-form": "Form state management"
+  "@hookform/resolvers": "Form validation with zod"
+  "zod": "Schema validation for forms"
+
+images:
+  - path: "artifacts/campus-bazaar/public/images/hero-bg.png"
+    description: "A soft, abstract, playful background with warm feminine pinks, peach, and cream gradients. Subtle organic blob shapes, modern and clean, no text."
+    aspect_ratio: "16:9"
+  - path: "artifacts/campus-bazaar/public/images/empty-state.png"
+    description: "A cute, stylized 3D illustration of an empty shopping bag or box with a small pink heart floating above it, soft pastel colors."
+    aspect_ratio: "1:1"
+
+notes:
+  - Assuming the `custom-fetch.ts` generated in `@workspace/api-client-react` automatically injects the `localStorage.getItem('token')` as a Bearer token if it exists.
+  - Assuming the backend serves uploaded images at `/api/uploads/` or full URLs.

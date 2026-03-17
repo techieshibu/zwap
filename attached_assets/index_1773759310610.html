@@ -1,0 +1,894 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Campus Bazaar ✨ Student Marketplace</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;0,900;1,700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+
+<!-- ╔══════════════════════════════════════════════════════╗
+     ║  Replace 475034432849-r1a8m0o77sljc8snflhaj5l2buc5bhkr.apps.googleusercontent.com with your real one.  ║
+     ║  Replace https://campusbazaar-production.up.railway.app with your Railway URL.    ║
+     ╚══════════════════════════════════════════════════════╝ -->
+<script>
+  const GOOGLE_CLIENT_ID = '475034432849-r1a8m0o77sljc8snflhaj5l2buc5bhkr.apps.googleusercontent.com';
+  const API = 'https://campusbazaar-production.up.railway.app'; // e.g. https://campusbazaar.up.railway.app
+</script>
+<script src="https://accounts.google.com/gsi/client" async></script>
+<!-- Socket.io client (served by the backend) -->
+<script>
+  // Dynamically load Socket.io from the backend
+  (function(){
+    const s = document.createElement('script');
+    s.src = (typeof API !== 'undefined' ? API : '') + '/socket.io/socket.io.js';
+    document.head.appendChild(s);
+  })();
+</script>
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --rose:#E8538A;--rose2:#F472B6;--blush:#FFB6D3;--peach:#FFDDE9;
+  --deep:#7D1C4A;--plum:#3D0A2B;--cream:#FFF5F9;--white:#FFFFFF;
+  --card:#FFFBFD;--bdr:rgba(232,83,138,0.15);--txt:#3D0A2B;
+  --txt2:#9B5F7A;--txt3:#C497B2;--shadow:rgba(232,83,138,0.18);
+  --grd:linear-gradient(135deg,#E8538A,#F472B6,#C084D8);
+}
+body{background:var(--cream);font-family:'Plus Jakarta Sans',sans-serif;min-height:100vh;}
+body::before{content:'';position:fixed;inset:0;
+  background:radial-gradient(ellipse at 10% 20%,rgba(232,83,138,0.08) 0%,transparent 50%),
+             radial-gradient(ellipse at 90% 80%,rgba(192,132,216,0.08) 0%,transparent 50%);
+  pointer-events:none;z-index:0;}
+
+/* AUTH */
+#authScreen{display:flex;align-items:center;justify-content:center;min-height:100vh;padding:24px;position:relative;z-index:10;}
+.auth-card{background:#fff;border-radius:28px;padding:40px 36px;width:100%;max-width:400px;
+  box-shadow:0 20px 60px var(--shadow),0 0 0 2px var(--bdr);text-align:center;
+  animation:authIn 0.5s cubic-bezier(.34,1.56,.64,1) both;}
+@keyframes authIn{from{opacity:0;transform:translateY(30px) scale(0.95);}to{opacity:1;transform:none;}}
+.auth-logo{font-family:'Playfair Display',serif;font-weight:900;font-size:32px;
+  background:var(--grd);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;margin-bottom:6px;}
+.auth-logo span{font-style:italic;}
+.auth-flowers{font-size:22px;letter-spacing:6px;margin-bottom:14px;display:block;}
+.auth-sub{font-size:13px;color:var(--txt2);line-height:1.6;margin-bottom:24px;}
+.auth-tabs{display:flex;background:var(--cream);border-radius:14px;padding:4px;margin-bottom:22px;gap:4px;}
+.auth-tab{flex:1;padding:9px;border-radius:10px;border:none;font-family:'Plus Jakarta Sans',sans-serif;
+  font-size:13px;font-weight:600;cursor:pointer;color:var(--txt2);background:transparent;transition:all 0.2s;}
+.auth-tab.active{background:#fff;color:var(--rose);box-shadow:0 2px 8px var(--shadow);}
+.google-btn-wrap{margin-bottom:14px;display:flex;justify-content:center;}
+.google-btn{display:flex;align-items:center;justify-content:center;gap:12px;width:100%;
+  padding:13px 20px;border-radius:14px;border:2px solid var(--bdr);background:#fff;cursor:pointer;
+  font-family:'Plus Jakarta Sans',sans-serif;font-size:14px;font-weight:600;color:var(--txt);
+  box-shadow:0 2px 10px rgba(0,0,0,0.06);transition:all 0.2s;}
+.google-btn:hover{border-color:var(--rose2);box-shadow:0 4px 16px var(--shadow);transform:translateY(-1px);}
+.google-btn svg{width:20px;height:20px;flex-shrink:0;}
+.divider{display:flex;align-items:center;gap:10px;margin:14px 0;color:var(--txt3);font-size:12px;}
+.divider::before,.divider::after{content:'';flex:1;height:1px;background:var(--bdr);}
+.email-form{text-align:left;}
+.email-form input{width:100%;padding:11px 14px;border:2px solid var(--bdr);border-radius:12px;
+  font-size:14px;background:#fff;color:var(--txt);font-family:'Plus Jakarta Sans',sans-serif;
+  outline:none;transition:border 0.2s;margin-bottom:10px;}
+.email-form input:focus{border-color:var(--rose);}
+.hint{font-size:11px;color:var(--txt3);margin-bottom:10px;margin-top:-6px;}
+.auth-submit{width:100%;padding:13px;background:var(--grd);color:#fff;border:none;border-radius:12px;
+  font-size:14px;font-weight:700;cursor:pointer;font-family:'Plus Jakarta Sans',sans-serif;
+  box-shadow:0 4px 15px var(--shadow);transition:all 0.2s;margin-bottom:6px;}
+.auth-submit:hover{transform:translateY(-1px);}
+.auth-submit:disabled{opacity:0.6;cursor:not-allowed;transform:none;}
+.safety-note{background:linear-gradient(135deg,#FFF0F6,#F5F3FF);border:1px solid var(--bdr);
+  border-radius:12px;padding:12px 14px;margin-top:16px;text-align:left;}
+.safety-note p{font-size:11px;color:var(--txt2);line-height:1.6;}
+.safety-note strong{color:var(--rose);}
+.otp-screen{display:none;text-align:center;}
+.otp-screen.visible{display:block;}
+.otp-inputs{display:flex;gap:8px;justify-content:center;margin:16px 0;}
+.otp-inputs input{width:44px;height:52px;text-align:center;font-size:20px;font-weight:700;
+  border:2px solid var(--bdr);border-radius:10px;color:var(--txt);font-family:'Plus Jakarta Sans',sans-serif;outline:none;transition:border 0.15s;}
+.otp-inputs input:focus{border-color:var(--rose);}
+.resend-link{font-size:12px;color:var(--rose);cursor:pointer;font-weight:600;}
+
+/* MAIN APP */
+#app{max-width:880px;margin:0 auto;background:var(--white);min-height:100vh;box-shadow:0 0 60px var(--shadow);position:relative;z-index:1;display:none;}
+#app.visible{display:block;animation:fadeIn 0.4s ease both;}
+@keyframes fadeIn{from{opacity:0;}to{opacity:1;}}
+.disclaimer{background:linear-gradient(90deg,#FFF0F6,#FDE8F5);border-bottom:1px solid var(--bdr);padding:8px 16px;font-size:11px;color:var(--txt2);text-align:center;line-height:1.5;}
+.topbar{background:var(--grd);padding:16px 20px;display:flex;align-items:center;gap:12px;position:relative;overflow:hidden;}
+.topbar::after{content:'✦ ✧ ✦ ✧ ✦ ✧ ✦ ✧ ✦ ✧ ✦ ✧ ✦ ✧ ✦';position:absolute;bottom:-2px;left:0;right:0;font-size:10px;color:rgba(255,255,255,0.2);letter-spacing:6px;white-space:nowrap;overflow:hidden;}
+.logo{font-family:'Playfair Display',serif;font-weight:900;font-size:24px;color:#fff;text-shadow:0 2px 12px rgba(0,0,0,0.15);}
+.logo span{color:#FFE0F0;font-style:italic;}
+.tagline{font-size:11px;color:rgba(255,255,255,0.75);margin-top:2px;}
+.topbar-right{margin-left:auto;display:flex;gap:8px;align-items:center;}
+.pill-btn{background:rgba(255,255,255,0.2);border:1px solid rgba(255,255,255,0.3);color:#fff;font-size:12px;font-weight:600;padding:7px 14px;border-radius:30px;cursor:pointer;font-family:'Plus Jakarta Sans',sans-serif;transition:all 0.2s;backdrop-filter:blur(6px);}
+.pill-btn:hover{background:rgba(255,255,255,0.35);}
+.pill-btn.accent{background:#fff;color:var(--rose);border-color:#fff;}
+.pill-btn.accent:hover{background:#FFE8F2;}
+.user-chip{display:flex;align-items:center;gap:8px;background:rgba(255,255,255,0.2);border:1px solid rgba(255,255,255,0.35);border-radius:30px;padding:4px 12px 4px 4px;cursor:pointer;transition:background 0.2s;position:relative;}
+.user-chip:hover,.user-chip:focus-within{background:rgba(255,255,255,0.3);}
+.user-avatar{width:28px;height:28px;border-radius:50%;object-fit:cover;border:2px solid rgba(255,255,255,0.6);}
+.user-avatar-fallback{width:28px;height:28px;border-radius:50%;background:#fff;color:var(--rose);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;}
+.user-name{font-size:12px;font-weight:600;color:#fff;max-width:80px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.user-dropdown{display:none;position:absolute;top:calc(100% + 8px);right:0;background:#fff;border-radius:14px;border:2px solid var(--bdr);padding:8px;min-width:164px;box-shadow:0 8px 24px var(--shadow);z-index:500;}
+.user-chip:hover .user-dropdown,.user-chip:focus-within .user-dropdown{display:block;}
+.dd-item{padding:9px 12px;font-size:13px;font-weight:600;color:var(--txt2);border-radius:10px;cursor:pointer;transition:background 0.15s;display:flex;align-items:center;gap:8px;}
+.dd-item:hover{background:var(--peach);color:var(--rose);}
+.dd-item.danger:hover{background:#FFE4E6;color:#B91C1C;}
+.dd-email{padding:8px 12px;font-size:11px;color:var(--txt3);border-bottom:1px solid var(--bdr);margin-bottom:4px;word-break:break-all;}
+
+.search-bar{background:linear-gradient(135deg,#FCE4F0,#F3D4F8,#FFE4EE);padding:16px 18px;display:flex;gap:10px;align-items:center;border-bottom:1px solid var(--bdr);}
+.search-wrap{flex:1;position:relative;}
+.search-wrap::before{content:'🔍';position:absolute;left:14px;top:50%;transform:translateY(-50%);font-size:13px;z-index:1;}
+.search-bar input{width:100%;padding:11px 16px 11px 38px;border-radius:30px;border:2px solid rgba(232,83,138,0.2);font-size:14px;background:#fff;font-family:'Plus Jakarta Sans',sans-serif;outline:none;color:var(--txt);transition:border 0.2s;}
+.search-bar input::placeholder{color:var(--txt3);}
+.search-bar input:focus{border-color:var(--rose);}
+.search-btn{background:var(--grd);color:#fff;border:none;padding:11px 20px;border-radius:30px;font-weight:600;cursor:pointer;font-size:13px;font-family:'Plus Jakarta Sans',sans-serif;white-space:nowrap;box-shadow:0 4px 12px var(--shadow);transition:all 0.2s;}
+.search-btn:hover{transform:translateY(-1px);}
+.cats{padding:12px 16px;display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;background:#FFFBFD;border-bottom:1px solid var(--bdr);}
+.cats::-webkit-scrollbar{display:none;}
+.cat{padding:7px 15px;border-radius:30px;font-size:12px;font-weight:600;cursor:pointer;white-space:nowrap;border:2px solid var(--bdr);background:#fff;color:var(--txt2);transition:all 0.2s;}
+.cat:hover{border-color:var(--rose2);color:var(--rose);}
+.cat.active{background:var(--grd);color:#fff;border-color:transparent;box-shadow:0 4px 12px var(--shadow);}
+.stats-strip{background:linear-gradient(90deg,var(--peach),#F3D4F8,var(--peach));padding:12px 20px;display:flex;border-bottom:1px solid var(--bdr);}
+.stat{flex:1;text-align:center;padding:0 8px;}
+.stat+.stat{border-left:1px solid var(--bdr);}
+.stat-num{font-family:'Playfair Display',serif;font-weight:700;font-size:18px;color:var(--rose);}
+.stat-lbl{font-size:10px;color:var(--txt3);font-weight:500;margin-top:1px;}
+.main{padding:20px;}
+.section-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;}
+.section-title{font-family:'Playfair Display',serif;font-weight:700;font-size:20px;color:var(--txt);}
+.section-title::before{content:'✦ ';color:var(--rose2);font-size:14px;}
+.see-all{font-size:12px;color:var(--rose);cursor:pointer;font-weight:600;text-decoration:underline;text-decoration-style:dotted;}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:14px;margin-bottom:28px;}
+.card{background:var(--card);border:2px solid var(--bdr);border-radius:20px;overflow:hidden;cursor:pointer;transition:all 0.22s;position:relative;animation:fadeInUp 0.35s both;}
+.card:hover{transform:translateY(-4px);box-shadow:0 12px 30px var(--shadow);border-color:var(--blush);}
+@keyframes fadeInUp{from{opacity:0;transform:translateY(16px);}to{opacity:1;transform:none;}}
+.card-img{height:135px;display:flex;align-items:center;justify-content:center;font-size:44px;position:relative;}
+.listing-type-badge{position:absolute;top:8px;left:8px;font-size:9px;font-weight:700;padding:3px 8px;border-radius:10px;text-transform:uppercase;letter-spacing:0.5px;}
+.type-sell{background:#FFE0EE;color:#C41663;}
+.type-rent{background:#E0D4FF;color:#5B21B6;}
+.type-service{background:#D4F0E8;color:#0F6B4A;}
+.wishlist-btn{position:absolute;top:8px;right:8px;background:rgba(255,255,255,0.92);border:none;border-radius:50%;width:30px;height:30px;cursor:pointer;font-size:15px;display:flex;align-items:center;justify-content:center;transition:transform 0.15s;}
+.wishlist-btn:hover{transform:scale(1.2);}
+.card-body{padding:11px 13px 13px;}
+.card-title{font-size:13px;font-weight:600;color:var(--txt);margin-bottom:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.card-seller{font-size:11px;color:var(--txt3);margin-bottom:7px;}
+.card-footer{display:flex;align-items:center;justify-content:space-between;}
+.price{font-family:'Playfair Display',serif;font-weight:700;font-size:15px;color:var(--rose);}
+.price-unit{font-family:'Plus Jakarta Sans',sans-serif;font-size:10px;font-weight:500;color:var(--txt3);}
+.badge{font-size:10px;padding:2px 8px;border-radius:12px;font-weight:600;}
+.badge-new{background:#E0F7EA;color:#166534;}.badge-used{background:#FEF3C7;color:#92400E;}
+.badge-service{background:#E0F2FE;color:#075985;}.badge-rent{background:#EDE9FE;color:#5B21B6;}
+.cat-bg-books{background:linear-gradient(135deg,#FFF0F6,#FFE4EE);}
+.cat-bg-electronics{background:linear-gradient(135deg,#EEF2FF,#E0E7FF);}
+.cat-bg-clothes{background:linear-gradient(135deg,#FFF0F6,#FCE7F3);}
+.cat-bg-food{background:linear-gradient(135deg,#F0FDF4,#DCFCE7);}
+.cat-bg-services{background:linear-gradient(135deg,#FDF4FF,#FAE8FF);}
+.cat-bg-makeup{background:linear-gradient(135deg,#FFF1F2,#FFE4E6);}
+.cat-bg-rentals{background:linear-gradient(135deg,#F5F3FF,#EDE9FE);}
+
+/* MODALS */
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(61,10,43,0.45);z-index:100;align-items:center;justify-content:center;padding:20px;backdrop-filter:blur(4px);}
+.modal-overlay.open{display:flex;}
+.modal{background:#fff;border-radius:24px;padding:26px;width:100%;max-width:420px;max-height:90vh;overflow-y:auto;box-shadow:0 20px 60px rgba(61,10,43,0.2);border:2px solid var(--bdr);}
+.modal-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px;}
+.modal h2{font-family:'Playfair Display',serif;font-weight:700;font-size:20px;color:var(--txt);}
+.modal-close{background:var(--cream);border:none;font-size:18px;cursor:pointer;color:var(--txt2);width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;}
+.modal-close:hover{background:var(--peach);}
+.form-group{margin-bottom:14px;}
+.form-group label{font-size:12px;font-weight:600;color:var(--txt2);margin-bottom:5px;display:block;}
+.form-group input,.form-group select,.form-group textarea{width:100%;padding:10px 14px;border:2px solid var(--bdr);border-radius:12px;font-size:14px;background:#fff;color:var(--txt);font-family:'Plus Jakarta Sans',sans-serif;outline:none;transition:border 0.2s;}
+.form-group textarea{height:80px;resize:none;}
+.form-group input:focus,.form-group select:focus,.form-group textarea:focus{border-color:var(--rose);}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+.listing-type-toggle{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-top:6px;}
+.type-opt{padding:9px 6px;border-radius:10px;border:2px solid var(--bdr);font-size:12px;font-weight:600;cursor:pointer;text-align:center;background:#fff;color:var(--txt2);transition:all 0.15s;}
+.type-opt.active{border-color:var(--rose);background:var(--peach);color:var(--rose);}
+.type-opt.active-rent{border-color:#7C3AED;background:#F5F3FF;color:#5B21B6;}
+.type-opt.active-service{border-color:#059669;background:#ECFDF5;color:#065F46;}
+.submit-btn{width:100%;padding:13px;background:var(--grd);color:#fff;border:none;border-radius:14px;font-size:14px;font-weight:700;cursor:pointer;font-family:'Plus Jakarta Sans',sans-serif;margin-top:6px;box-shadow:0 4px 15px var(--shadow);transition:all 0.2s;}
+.submit-btn:disabled{opacity:0.6;cursor:not-allowed;transform:none;}
+.submit-btn:not(:disabled):hover{transform:translateY(-1px);}
+#rentFields{display:none;}
+.detail-overlay{display:none;position:fixed;inset:0;background:rgba(61,10,43,0.5);z-index:200;align-items:center;justify-content:center;padding:16px;backdrop-filter:blur(6px);}
+.detail-overlay.open{display:flex;}
+.detail-card{background:#fff;border-radius:24px;width:100%;max-width:430px;overflow:hidden;position:relative;box-shadow:0 20px 60px rgba(61,10,43,0.25);}
+.detail-img{height:165px;display:flex;align-items:center;justify-content:center;font-size:66px;}
+.close-detail{position:absolute;top:12px;right:12px;background:rgba(255,255,255,0.85);color:var(--plum);border:none;border-radius:50%;width:32px;height:32px;cursor:pointer;font-size:16px;display:flex;align-items:center;justify-content:center;}
+.close-detail:hover{background:#fff;}
+.detail-body{padding:22px;}
+.detail-title{font-family:'Playfair Display',serif;font-weight:700;font-size:22px;color:var(--txt);margin-bottom:4px;}
+.detail-price{font-family:'Playfair Display',serif;font-weight:700;font-size:28px;color:var(--rose);margin-bottom:4px;}
+.detail-price-note{font-size:12px;color:var(--txt3);margin-bottom:10px;}
+.detail-desc{font-size:13px;color:var(--txt2);line-height:1.6;margin-bottom:16px;}
+.detail-seller-row{display:flex;align-items:center;gap:12px;padding:12px 0;border-top:2px solid var(--bdr);border-bottom:2px solid var(--bdr);margin-bottom:16px;}
+.avatar{width:38px;height:38px;border-radius:50%;background:var(--grd);display:flex;align-items:center;justify-content:center;color:#fff;font-size:13px;font-weight:700;flex-shrink:0;}
+.detail-btns{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+.btn-chat{background:var(--grd);color:#fff;border:none;padding:12px;border-radius:12px;font-size:14px;font-weight:600;cursor:pointer;font-family:'Plus Jakarta Sans',sans-serif;transition:all 0.2s;}
+.btn-rent-now{background:linear-gradient(135deg,#7C3AED,#A855F7);color:#fff;border:none;padding:12px;border-radius:12px;font-size:14px;font-weight:600;cursor:pointer;font-family:'Plus Jakarta Sans',sans-serif;transition:all 0.2s;}
+.btn-wish{background:var(--cream);color:var(--txt);border:2px solid var(--bdr);padding:12px;border-radius:12px;font-size:14px;font-weight:600;cursor:pointer;font-family:'Plus Jakarta Sans',sans-serif;transition:all 0.2s;}
+.btn-wish:hover{background:var(--peach);border-color:var(--blush);}
+.rental-info-box{background:linear-gradient(135deg,#F5F3FF,#EDE9FE);border:2px solid #C4B5FD;border-radius:14px;padding:12px 14px;margin-bottom:14px;}
+.rental-info-box p{font-size:12px;color:#5B21B6;font-weight:600;}
+.rental-info-box span{font-size:11px;color:#7C3AED;opacity:0.85;}
+.rent-duration-row{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;}
+.dur-chip{padding:5px 12px;border-radius:20px;border:2px solid #C4B5FD;font-size:11px;font-weight:600;cursor:pointer;color:#5B21B6;background:#fff;transition:all 0.15s;}
+.dur-chip.active{background:#7C3AED;color:#fff;border-color:#7C3AED;}
+.chat-panel{display:none;position:fixed;bottom:86px;right:20px;width:310px;background:#fff;border:2px solid var(--bdr);border-radius:22px;overflow:hidden;z-index:300;box-shadow:0 12px 40px var(--shadow);}
+.chat-panel.open{display:flex;flex-direction:column;}
+.chat-head{background:var(--grd);padding:14px 16px;display:flex;align-items:center;gap:10px;}
+.chat-head span{color:#fff;font-weight:600;font-size:14px;flex:1;}
+.chat-head button{background:rgba(255,255,255,0.25);border:none;color:#fff;cursor:pointer;font-size:14px;width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;}
+.chat-msgs{flex:1;height:210px;overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:8px;}
+.msg{max-width:80%;padding:8px 12px;border-radius:14px;font-size:13px;line-height:1.4;}
+.msg.them{background:var(--peach);color:var(--txt);align-self:flex-start;}
+.msg.me{background:var(--grd);color:#fff;align-self:flex-end;}
+.msg-time{font-size:9px;opacity:0.6;margin-top:2px;text-align:right;}
+.chat-input-row{display:flex;padding:10px;gap:8px;border-top:2px solid var(--bdr);background:#FFFBFD;}
+.chat-input-row input{flex:1;padding:8px 12px;border:2px solid var(--bdr);border-radius:20px;font-size:13px;background:#fff;color:var(--txt);font-family:'Plus Jakarta Sans',sans-serif;outline:none;}
+.chat-input-row input:focus{border-color:var(--rose);}
+.send-btn{background:var(--grd);color:#fff;border:none;border-radius:50%;width:34px;height:34px;cursor:pointer;font-size:15px;display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:transform 0.15s;}
+.send-btn:hover{transform:scale(1.08);}
+.wishlist-count{background:#fff;color:var(--rose);border-radius:50%;width:18px;height:18px;font-size:10px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;margin-left:4px;}
+.toast{position:fixed;bottom:90px;left:50%;transform:translateX(-50%);background:var(--grd);color:#fff;padding:11px 22px;border-radius:30px;font-size:13px;font-weight:600;z-index:999;opacity:0;transition:opacity 0.3s;pointer-events:none;white-space:nowrap;box-shadow:0 6px 20px var(--shadow);}
+.toast.show{opacity:1;}
+.chat-fab{position:fixed;bottom:22px;right:22px;background:var(--grd);color:#fff;border:none;border-radius:50%;width:54px;height:54px;font-size:22px;cursor:pointer;display:flex;align-items:center;justify-content:center;box-shadow:0 6px 20px var(--shadow);transition:transform 0.2s;}
+.chat-fab:hover{transform:scale(1.1);}
+.empty{color:var(--txt3);font-size:14px;grid-column:1/-1;padding:28px 0;text-align:center;}
+.empty::before{display:block;font-size:32px;margin-bottom:8px;content:'🌸';}
+.loading{color:var(--txt3);font-size:14px;grid-column:1/-1;padding:28px 0;text-align:center;animation:pulse 1.5s infinite;}
+@keyframes pulse{0%,100%{opacity:1;}50%{opacity:0.4;}}
+@media(max-width:500px){.grid{grid-template-columns:repeat(auto-fill,minmax(148px,1fr));}.detail-btns{grid-template-columns:1fr;}.chat-panel{width:calc(100vw - 36px);right:18px;}.form-row{grid-template-columns:1fr;}.auth-card{padding:28px 20px;}}
+</style>
+</head>
+<body>
+
+<!-- AUTH SCREEN -->
+<div id="authScreen">
+  <div class="auth-card">
+    <span class="auth-flowers">🌸 ✦ 🌸</span>
+    <div class="auth-logo">Campus <span>Bazaar</span></div>
+    <p class="auth-sub">Your student marketplace ✨<br>buy · sell · rent · connect</p>
+    <div class="auth-tabs">
+      <button class="auth-tab active" id="tabSignIn" onclick="switchTab('signin')">Sign in</button>
+      <button class="auth-tab" id="tabSignUp" onclick="switchTab('signup')">Sign up</button>
+    </div>
+    <div class="google-btn-wrap" id="gsiButtonWrap"></div>
+    <button class="google-btn" id="fallbackGoogleBtn" onclick="handleFallbackGoogle()" style="display:none">
+      <svg viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>
+      <span id="googleBtnLabel">Continue with Google</span>
+    </button>
+    <div class="divider">or use your college email</div>
+    <div class="email-form" id="emailForm">
+      <div id="signInForm">
+        <input type="email" id="authEmail" placeholder="your@college.edu" autocomplete="email"/>
+        <input type="password" id="authPass" placeholder="Password" autocomplete="current-password" onkeydown="if(event.key==='Enter')handleEmailAuth()"/>
+        <button class="auth-submit" id="signInBtn" onclick="handleEmailAuth()">Sign in ✦</button>
+      </div>
+      <div id="signUpForm" style="display:none">
+        <input type="text" id="authName" placeholder="Your name" autocomplete="name"/>
+        <input type="email" id="authEmailUp" placeholder="your@college.edu" autocomplete="email"/>
+        <input type="password" id="authPassUp" placeholder="Password (min 8 characters)" autocomplete="new-password" onkeydown="if(event.key==='Enter')handleEmailAuth()"/>
+        <p class="hint">We never share your email publicly.</p>
+        <button class="auth-submit" id="signUpBtn" onclick="handleEmailAuth()">Create account ✦</button>
+      </div>
+    </div>
+    <div class="otp-screen" id="otpScreen">
+      <p style="font-size:14px;color:var(--txt2);margin-bottom:8px;">Check your inbox! Code sent to</p>
+      <p style="font-size:14px;font-weight:700;color:var(--txt)" id="otpEmailDisplay"></p>
+      <div class="otp-inputs" id="otpInputs">
+        <input maxlength="1" type="text" inputmode="numeric" oninput="otpMove(this,0)" onkeydown="otpBack(event,0)"/>
+        <input maxlength="1" type="text" inputmode="numeric" oninput="otpMove(this,1)" onkeydown="otpBack(event,1)"/>
+        <input maxlength="1" type="text" inputmode="numeric" oninput="otpMove(this,2)" onkeydown="otpBack(event,2)"/>
+        <input maxlength="1" type="text" inputmode="numeric" oninput="otpMove(this,3)" onkeydown="otpBack(event,3)"/>
+        <input maxlength="1" type="text" inputmode="numeric" oninput="otpMove(this,4)" onkeydown="otpBack(event,4)"/>
+        <input maxlength="1" type="text" inputmode="numeric" oninput="otpMove(this,5)" onkeydown="otpBack(event,5)"/>
+      </div>
+      <button class="auth-submit" id="otpBtn" onclick="verifyOtp()">Verify ✦</button>
+      <p class="resend-link" onclick="resendOtp()" style="margin-top:10px">Resend code</p>
+      <p style="margin-top:10px;font-size:12px;color:var(--txt3);cursor:pointer" onclick="backToAuth()">← Back</p>
+    </div>
+    <div class="safety-note">
+      <p>🔒 <strong>Your privacy matters.</strong> Google sign-in is handled entirely by Google. Your email is <strong>never shown</strong> to other users — only your chosen display name is public.</p>
+    </div>
+  </div>
+</div>
+
+<!-- MAIN APP -->
+<div id="app">
+  <div class="disclaimer">✦ Independent student project · Not affiliated with any institution · Transact safely ✦</div>
+  <div class="topbar">
+    <div>
+      <div class="logo">Campus <span>Bazaar</span> ✨</div>
+      <div class="tagline">buy · sell · rent · connect</div>
+    </div>
+    <div class="topbar-right">
+      <button class="pill-btn" onclick="loadSaved()">🤍 Saved <span class="wishlist-count" id="wcount">0</span></button>
+      <button class="pill-btn accent" onclick="openPost()">+ Post</button>
+      <div class="user-chip" tabindex="0">
+        <div class="user-avatar-fallback" id="userAvatarFallback">?</div>
+        <img class="user-avatar" id="userAvatarImg" src="" alt="" style="display:none"/>
+        <span class="user-name" id="userDisplayName">You</span>
+        <div class="user-dropdown">
+          <div class="dd-email" id="userEmailDisplay">—</div>
+          <div class="dd-item" onclick="openPost()">🌸 Post a listing</div>
+          <div class="dd-item" onclick="loadSaved()">❤️ Saved items</div>
+          <div class="dd-item danger" onclick="signOut()">🚪 Sign out</div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="stats-strip">
+    <div class="stat"><div class="stat-num" id="statListings">—</div><div class="stat-lbl">Listings</div></div>
+    <div class="stat"><div class="stat-num" id="statRentals">—</div><div class="stat-lbl">For Rent</div></div>
+    <div class="stat"><div class="stat-num" id="statSellers">—</div><div class="stat-lbl">Sellers</div></div>
+  </div>
+  <div class="search-bar">
+    <div class="search-wrap">
+      <input type="text" id="searchInput" placeholder="Search books, gadgets, rent a camera…" oninput="debounceSearch()"/>
+    </div>
+    <button class="search-btn" onclick="loadListings()">Search 🔎</button>
+  </div>
+  <div class="cats">
+    <div class="cat active" onclick="filterCat(this,'all')">🌸 All</div>
+    <div class="cat" onclick="filterCat(this,'rentals')">🎀 Rentals</div>
+    <div class="cat" onclick="filterCat(this,'books')">📚 Books</div>
+    <div class="cat" onclick="filterCat(this,'electronics')">💻 Electronics</div>
+    <div class="cat" onclick="filterCat(this,'clothes')">👗 Clothes</div>
+    <div class="cat" onclick="filterCat(this,'food')">🍱 Food</div>
+    <div class="cat" onclick="filterCat(this,'makeup')">💄 Beauty</div>
+    <div class="cat" onclick="filterCat(this,'services')">✏️ Services</div>
+  </div>
+  <div class="main">
+    <div class="section-head">
+      <div class="section-title" id="sectionTitle">Fresh listings</div>
+      <span class="see-all" onclick="resetView()">See all →</span>
+    </div>
+    <div class="grid" id="grid"><p class="loading">Loading listings…</p></div>
+  </div>
+</div>
+
+<!-- POST MODAL -->
+<div class="modal-overlay" id="postModal">
+  <div class="modal">
+    <div class="modal-header">
+      <h2>Post a listing 🌸</h2>
+      <button class="modal-close" onclick="closePost()">×</button>
+    </div>
+    <div class="form-group">
+      <label>Listing type</label>
+      <div class="listing-type-toggle">
+        <div class="type-opt active" id="opt-sell" onclick="setType('sell')">🏷️ Sell</div>
+        <div class="type-opt" id="opt-rent" onclick="setType('rent')">🎀 Rent out</div>
+        <div class="type-opt" id="opt-service" onclick="setType('service')">✨ Service</div>
+      </div>
+    </div>
+    <div class="form-group"><label>Title</label><input type="text" id="pTitle" placeholder="e.g. DSLR Camera, DS Algorithms book…"/></div>
+    <div class="form-group"><label>Category</label>
+      <select id="pCat">
+        <option value="books">📚 Books &amp; Notes</option>
+        <option value="electronics">💻 Electronics</option>
+        <option value="clothes">👗 Clothes</option>
+        <option value="food">🍱 Food &amp; Snacks</option>
+        <option value="makeup">💄 Beauty &amp; Skincare</option>
+        <option value="services">✏️ Services</option>
+      </select>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label>Price (₹)</label><input type="number" id="pPrice" placeholder="0 for free"/></div>
+      <div class="form-group" id="rentFields"><label>Per</label>
+        <select id="pRentUnit"><option value="day">per day</option><option value="week">per week</option><option value="event">per event</option><option value="hour">per hour</option></select>
+      </div>
+    </div>
+    <div class="form-group" id="condField"><label>Condition</label>
+      <select id="pCond"><option value="new">Brand new</option><option value="used">Used</option></select>
+    </div>
+    <div class="form-group"><label>Description</label><textarea id="pDesc" placeholder="Describe your item, condition, availability…"></textarea></div>
+    <div class="form-group">
+      <label>Display name <span style="font-weight:400;color:var(--txt3)">(your public nickname)</span></label>
+      <input type="text" id="pSeller" placeholder="e.g. HostelC-Queen, BookWorm99"/>
+      <p style="font-size:11px;color:var(--txt3);margin-top:4px;">Your real name &amp; email are never shown publicly.</p>
+    </div>
+    <button class="submit-btn" id="postBtn" onclick="submitPost()">Post listing ✦</button>
+  </div>
+</div>
+
+<!-- DETAIL OVERLAY -->
+<div class="detail-overlay" id="detailOverlay">
+  <div class="detail-card">
+    <button class="close-detail" onclick="closeDetail()">×</button>
+    <div class="detail-img" id="dImg"></div>
+    <div class="detail-body">
+      <div class="detail-title" id="dTitle"></div>
+      <div class="detail-price" id="dPrice"></div>
+      <div class="detail-price-note" id="dPriceNote"></div>
+      <div id="rentalInfoBox" class="rental-info-box" style="display:none">
+        <p>🎀 Available for rent</p>
+        <span>Pick a duration, then chat with the owner!</span>
+        <div class="rent-duration-row">
+          <div class="dur-chip active" onclick="selectDur(this,'1 day')">1 day</div>
+          <div class="dur-chip" onclick="selectDur(this,'3 days')">3 days</div>
+          <div class="dur-chip" onclick="selectDur(this,'1 week')">1 week</div>
+          <div class="dur-chip" onclick="selectDur(this,'2 weeks')">2 weeks</div>
+          <div class="dur-chip" onclick="selectDur(this,'Custom')">Custom</div>
+        </div>
+      </div>
+      <div class="detail-desc" id="dDesc"></div>
+      <div class="detail-seller-row">
+        <div class="avatar" id="dAvatar"></div>
+        <div>
+          <div style="font-size:14px;font-weight:600;color:var(--txt)" id="dSeller"></div>
+          <div style="font-size:11px;color:var(--txt3)">Campus student ✦</div>
+        </div>
+      </div>
+      <div class="detail-btns" id="detailBtns"></div>
+    </div>
+  </div>
+</div>
+
+<!-- CHAT PANEL -->
+<div class="chat-panel" id="chatPanel">
+  <div class="chat-head">
+    <span id="chatWith">Chat</span>
+    <button onclick="closeChat()">×</button>
+  </div>
+  <div class="chat-msgs" id="chatMsgs"></div>
+  <div class="chat-input-row">
+    <input type="text" id="chatInput" placeholder="Type a message…" onkeydown="if(event.key==='Enter')sendMsg()"/>
+    <button class="send-btn" onclick="sendMsg()">↑</button>
+  </div>
+</div>
+<button class="chat-fab" onclick="showToast('Open a listing to chat 💬')">💬</button>
+<div class="toast" id="toast"></div>
+
+<script>
+/* ═══════════════════════════════════════════════════
+   STATE
+═══════════════════════════════════════════════════ */
+let authToken    = sessionStorage.getItem('cb_token') || null;
+let currentUser  = null;
+let authMode     = 'signin';
+let claimToken   = null;  // short-lived token from /email/request
+let activeCat    = 'all';
+let searchQ      = '';
+let currentItem  = null;
+let selectedDur  = '1 day';
+let postType     = 'sell';
+let savedIds     = new Set();
+let socket       = null;
+let searchTimer  = null;
+
+const catBg = {books:'cat-bg-books',electronics:'cat-bg-electronics',clothes:'cat-bg-clothes',food:'cat-bg-food',services:'cat-bg-services',makeup:'cat-bg-makeup'};
+const catEmoji = {books:'📚',electronics:'💻',clothes:'👗',food:'🍱',services:'✏️',makeup:'💄'};
+
+/* ═══════════════════════════════════════════════════
+   API HELPERS
+═══════════════════════════════════════════════════ */
+async function apiFetch(path, opts = {}) {
+  const headers = { 'Content-Type': 'application/json', ...(opts.headers || {}) };
+  if (authToken) headers['Authorization'] = 'Bearer ' + authToken;
+  const res = await fetch(API + path, { ...opts, headers });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(data.error || 'Request failed');
+  return data;
+}
+
+/* ═══════════════════════════════════════════════════
+   GOOGLE SIGN-IN
+═══════════════════════════════════════════════════ */
+window.onGoogleSignIn = async function(response) {
+  try {
+    setAuthBusy(true);
+    const data = await apiFetch('/api/auth/google', {
+      method: 'POST',
+      body: JSON.stringify({ idToken: response.credential }),
+    });
+    authToken = data.token;
+    sessionStorage.setItem('cb_token', authToken);
+    currentUser = data.user;
+    enterApp();
+  } catch (e) {
+    showToast('Google sign-in failed: ' + e.message);
+  } finally {
+    setAuthBusy(false);
+  }
+};
+
+function initGoogleSignIn() {
+  const wrap = document.getElementById('gsiButtonWrap');
+  const fallback = document.getElementById('fallbackGoogleBtn');
+  if (GOOGLE_CLIENT_ID === 'YOUR_GOOGLE_CLIENT_ID') { fallback.style.display = 'flex'; return; }
+  try {
+    google.accounts.id.initialize({ client_id: GOOGLE_CLIENT_ID, callback: window.onGoogleSignIn, auto_select: false });
+    google.accounts.id.renderButton(wrap, { theme:'outline', size:'large', width:340, shape:'pill', text: authMode==='signup'?'signup_with':'signin_with' });
+  } catch(e) { fallback.style.display = 'flex'; }
+}
+function handleFallbackGoogle() { showToast('Set up your Google Client ID first! 🌸'); }
+
+/* ═══════════════════════════════════════════════════
+   EMAIL AUTH
+═══════════════════════════════════════════════════ */
+function switchTab(mode) {
+  authMode = mode;
+  document.getElementById('tabSignIn').classList.toggle('active', mode==='signin');
+  document.getElementById('tabSignUp').classList.toggle('active', mode==='signup');
+  document.getElementById('signInForm').style.display = mode==='signin' ? 'block' : 'none';
+  document.getElementById('signUpForm').style.display = mode==='signup' ? 'block' : 'none';
+  document.getElementById('otpScreen').classList.remove('visible');
+  document.getElementById('emailForm').style.display = 'block';
+  document.getElementById('googleBtnLabel').textContent = mode==='signup' ? 'Sign up with Google' : 'Continue with Google';
+}
+
+async function handleEmailAuth() {
+  const isUp = authMode === 'signup';
+  const email = isUp ? document.getElementById('authEmailUp').value.trim() : document.getElementById('authEmail').value.trim();
+  const pass  = isUp ? document.getElementById('authPassUp').value : document.getElementById('authPass').value;
+  const name  = isUp ? document.getElementById('authName').value.trim() : '';
+  if (!email || !email.includes('@')) { showToast('Enter a valid email 🌸'); return; }
+  if (pass.length < 8) { showToast('Password must be 8+ characters'); return; }
+  if (isUp && !name) { showToast('Enter your name 🌸'); return; }
+  try {
+    setAuthBusy(true);
+    const data = await apiFetch('/api/auth/email/request', {
+      method: 'POST',
+      body: JSON.stringify({ email, password: pass, name, mode: authMode }),
+    });
+    claimToken = data.claimToken;
+    document.getElementById('otpEmailDisplay').textContent = email;
+    document.getElementById('emailForm').style.display = 'none';
+    document.getElementById('otpScreen').classList.add('visible');
+    document.querySelectorAll('#otpInputs input')[0].focus();
+    showToast('Verification code sent to your email! 🔐');
+  } catch (e) {
+    showToast(e.message);
+  } finally {
+    setAuthBusy(false);
+  }
+}
+
+function otpMove(el, idx) {
+  el.value = el.value.replace(/[^0-9]/g, '');
+  const inputs = document.querySelectorAll('#otpInputs input');
+  if (el.value.length === 1 && idx < 5) inputs[idx+1].focus();
+}
+function otpBack(e, idx) {
+  const inputs = document.querySelectorAll('#otpInputs input');
+  if (e.key === 'Backspace' && !inputs[idx].value && idx > 0) inputs[idx-1].focus();
+}
+
+async function verifyOtp() {
+  const otp = Array.from(document.querySelectorAll('#otpInputs input')).map(i => i.value).join('');
+  if (otp.length < 6) { showToast('Enter all 6 digits 🌸'); return; }
+  try {
+    setAuthBusy(true, 'otpBtn');
+    const data = await apiFetch('/api/auth/email/verify', {
+      method: 'POST',
+      body: JSON.stringify({ otp, claimToken }),
+    });
+    authToken = data.token;
+    sessionStorage.setItem('cb_token', authToken);
+    currentUser = data.user;
+    enterApp();
+  } catch (e) {
+    showToast(e.message);
+  } finally {
+    setAuthBusy(false, 'otpBtn');
+  }
+}
+
+async function resendOtp() {
+  showToast('Resending code… 🌸');
+  await handleEmailAuth();
+}
+function backToAuth() {
+  document.getElementById('otpScreen').classList.remove('visible');
+  document.getElementById('emailForm').style.display = 'block';
+}
+function setAuthBusy(busy, btnId) {
+  ['signInBtn','signUpBtn','otpBtn'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.disabled = busy;
+  });
+}
+
+/* ═══════════════════════════════════════════════════
+   ENTER / LEAVE APP
+═══════════════════════════════════════════════════ */
+async function enterApp() {
+  if (!currentUser && authToken) {
+    try { currentUser = await apiFetch('/api/auth/me'); } catch(e) { signOut(); return; }
+  }
+  document.getElementById('authScreen').style.display = 'none';
+  document.getElementById('app').classList.add('visible');
+  document.getElementById('userDisplayName').textContent = (currentUser.name||'You').split(' ')[0];
+  document.getElementById('userEmailDisplay').textContent = currentUser.email;
+  document.getElementById('userAvatarFallback').textContent = (currentUser.name||'?').slice(0,1).toUpperCase();
+  if (currentUser.picture) {
+    const img = document.getElementById('userAvatarImg');
+    img.src = currentUser.picture; img.style.display = 'block';
+    img.onerror = () => img.style.display = 'none';
+    document.getElementById('userAvatarFallback').style.display = 'none';
+  }
+  initSocket();
+  loadListings();
+  loadSavedIds();
+}
+
+function signOut() {
+  if (document.getElementById('app').classList.contains('visible') && !confirm('Sign out?')) return;
+  authToken = null; currentUser = null;
+  sessionStorage.removeItem('cb_token');
+  if (socket) { socket.disconnect(); socket = null; }
+  document.getElementById('app').classList.remove('visible');
+  document.getElementById('authScreen').style.display = 'flex';
+  try { google.accounts.id.disableAutoSelect(); } catch(e) {}
+  showToast('Signed out. See you soon! 🌸');
+}
+
+/* ═══════════════════════════════════════════════════
+   LISTINGS
+═══════════════════════════════════════════════════ */
+async function loadListings() {
+  const grid = document.getElementById('grid');
+  grid.innerHTML = '<p class="loading">Loading listings… 🌸</p>';
+  const params = new URLSearchParams();
+  if (activeCat !== 'all') params.set('category', activeCat);
+  if (searchQ) params.set('q', searchQ);
+  try {
+    const data = await apiFetch('/api/listings?' + params);
+    renderGrid(data.listings);
+    document.getElementById('statListings').textContent = data.total;
+    document.getElementById('statRentals').textContent = '—';
+    document.getElementById('statSellers').textContent = '—';
+  } catch (e) {
+    grid.innerHTML = '<p class="empty">Couldn\'t load listings. Check your connection! 🌸</p>';
+  }
+}
+
+async function loadSavedIds() {
+  if (!authToken) return;
+  try {
+    const items = await apiFetch('/api/saved');
+    savedIds = new Set(items.map(i => i.id));
+    document.getElementById('wcount').textContent = savedIds.size;
+  } catch (e) {}
+}
+
+async function loadSaved() {
+  const grid = document.getElementById('grid');
+  document.getElementById('sectionTitle').textContent = '💖 Saved items';
+  grid.innerHTML = '<p class="loading">Loading…</p>';
+  try {
+    const items = await apiFetch('/api/saved');
+    if (!items.length) { grid.innerHTML = '<p class="empty">No saved items yet! 🌸</p>'; return; }
+    renderGrid(items);
+  } catch (e) {
+    grid.innerHTML = '<p class="empty">Couldn\'t load saved items.</p>';
+  }
+}
+
+function renderGrid(listings) {
+  const grid = document.getElementById('grid');
+  if (!listings.length) { grid.innerHTML = '<p class="empty">No listings found. Be the first to post! 🌸</p>'; return; }
+  grid.innerHTML = listings.map(l => {
+    const typeClass = l.listing_type==='rent'?'type-rent':l.listing_type==='service'?'type-service':'type-sell';
+    const typeText  = l.listing_type==='rent'?'For Rent':l.listing_type==='service'?'Service':'For Sale';
+    const badgeCls  = l.listing_type==='rent'?'badge-rent':l.listing_type==='service'?'badge-service':l.condition==='new'?'badge-new':'badge-used';
+    const badgeTxt  = l.listing_type==='rent'?'Rent':l.listing_type==='service'?'Service':l.condition==='new'?'New':'Used';
+    const priceHTML = l.listing_type==='rent' ? `₹${l.price}<span class="price-unit">/${l.rent_unit||'day'}</span>` : `₹${l.price}`;
+    const isSaved   = savedIds.has(l.id);
+    return `<div class="card" onclick="openDetail(${l.id})">
+      <div class="card-img ${catBg[l.category]||'cat-bg-books'}">${l.emoji||'✨'}
+        <span class="listing-type-badge ${typeClass}">${typeText}</span>
+        <button class="wishlist-btn" onclick="event.stopPropagation();toggleSave(${l.id},this)">${isSaved?'❤️':'🤍'}</button>
+      </div>
+      <div class="card-body">
+        <div class="card-title">${escHtml(l.title)}</div>
+        <div class="card-seller">by ${escHtml(l.display_name)}</div>
+        <div class="card-footer">
+          <div class="price">${priceHTML}</div>
+          <span class="badge ${badgeCls}">${badgeTxt}</span>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+async function toggleSave(id, btn) {
+  const isSaved = savedIds.has(id);
+  try {
+    if (isSaved) {
+      await apiFetch('/api/saved/' + id, { method: 'DELETE' });
+      savedIds.delete(id); btn.textContent = '🤍';
+    } else {
+      await apiFetch('/api/saved/' + id, { method: 'POST' });
+      savedIds.add(id); btn.textContent = '❤️'; showToast('Saved! 💖');
+    }
+    document.getElementById('wcount').textContent = savedIds.size;
+  } catch (e) { showToast('Couldn\'t update saved items.'); }
+}
+
+function filterCat(el, cat) {
+  document.querySelectorAll('.cat').forEach(c => c.classList.remove('active'));
+  el.classList.add('active'); activeCat = cat;
+  document.getElementById('sectionTitle').textContent = cat==='rentals' ? '✦ Available to rent' : '✦ Fresh listings';
+  loadListings();
+}
+function debounceSearch() {
+  clearTimeout(searchTimer);
+  searchQ = document.getElementById('searchInput').value;
+  searchTimer = setTimeout(loadListings, 400);
+}
+function resetView() {
+  activeCat='all'; searchQ='';
+  document.getElementById('searchInput').value = '';
+  document.getElementById('sectionTitle').textContent = 'Fresh listings';
+  document.querySelectorAll('.cat').forEach((c,i) => c.classList.toggle('active', i===0));
+  loadListings();
+}
+
+/* ═══════════════════════════════════════════════════
+   POST
+═══════════════════════════════════════════════════ */
+function openPost()  { document.getElementById('postModal').classList.add('open'); }
+function closePost() { document.getElementById('postModal').classList.remove('open'); }
+function setType(t) {
+  postType = t;
+  ['sell','rent','service'].forEach(x => {
+    const el = document.getElementById('opt-'+x);
+    el.className = 'type-opt' + (x===t ? ' active'+(x==='rent'?'-rent':x==='service'?'-service':'') : '');
+  });
+  document.getElementById('rentFields').style.display = t==='rent' ? 'block' : 'none';
+  document.getElementById('condField').style.display  = t==='service' ? 'none' : 'block';
+}
+
+async function submitPost() {
+  const title       = document.getElementById('pTitle').value.trim();
+  const price       = parseInt(document.getElementById('pPrice').value) || 0;
+  const category    = document.getElementById('pCat').value;
+  const condition   = postType==='service' ? 'service' : (document.getElementById('pCond').value||'new');
+  const description = document.getElementById('pDesc').value.trim();
+  const display_name= document.getElementById('pSeller').value.trim() || (currentUser?.name||'Anonymous').split(' ')[0];
+  const rent_unit   = postType==='rent' ? document.getElementById('pRentUnit').value : null;
+  const emoji       = catEmoji[category] || '✨';
+
+  if (!title) { showToast('Please enter a title! 🌸'); return; }
+  const btn = document.getElementById('postBtn');
+  try {
+    btn.disabled = true; btn.textContent = 'Posting…';
+    await apiFetch('/api/listings', {
+      method: 'POST',
+      body: JSON.stringify({ title, description, category, listing_type: postType, price, rent_unit, condition, display_name, emoji }),
+    });
+    closePost();
+    showToast('Listing posted! 🌸');
+    ['pTitle','pPrice','pDesc','pSeller'].forEach(id => document.getElementById(id).value = '');
+    setType('sell');
+    resetView();
+  } catch (e) {
+    showToast('Failed to post: ' + e.message);
+  } finally {
+    btn.disabled = false; btn.textContent = 'Post listing ✦';
+  }
+}
+
+/* ═══════════════════════════════════════════════════
+   DETAIL
+═══════════════════════════════════════════════════ */
+async function openDetail(id) {
+  try {
+    const l = await apiFetch('/api/listings/' + id);
+    currentItem = l;
+    document.getElementById('dImg').className = 'detail-img ' + (catBg[l.category]||'cat-bg-books');
+    document.getElementById('dImg').textContent = l.emoji || '✨';
+    document.getElementById('dTitle').textContent = l.title;
+    document.getElementById('dPrice').textContent = '₹' + l.price;
+    document.getElementById('dPriceNote').textContent = l.listing_type==='rent' ? 'per '+(l.rent_unit||'day') : l.listing_type==='service' ? 'per session / as agreed' : '';
+    document.getElementById('rentalInfoBox').style.display = l.listing_type==='rent' ? 'block' : 'none';
+    document.getElementById('dDesc').textContent = l.description || 'No description.';
+    document.getElementById('dSeller').textContent = l.display_name;
+    document.getElementById('dAvatar').textContent = (l.display_name||'?').slice(0,2).toUpperCase();
+    const isSaved = savedIds.has(l.id);
+    document.getElementById('detailBtns').innerHTML = l.listing_type==='rent'
+      ? `<button class="btn-rent-now" onclick="openChat()">🎀 Chat to Rent</button>
+         <button class="btn-wish" id="detailWishBtn" onclick="toggleSaveDetail()">${isSaved?'❤️ Saved':'Save item'}</button>`
+      : `<button class="btn-chat" onclick="openChat()">💬 Chat with seller</button>
+         <button class="btn-wish" id="detailWishBtn" onclick="toggleSaveDetail()">${isSaved?'❤️ Saved':'Save item'}</button>`;
+    document.getElementById('detailOverlay').classList.add('open');
+  } catch (e) { showToast('Couldn\'t load listing.'); }
+}
+
+function closeDetail() { document.getElementById('detailOverlay').classList.remove('open'); currentItem = null; }
+
+async function toggleSaveDetail() {
+  if (!currentItem) return;
+  const id = currentItem.id;
+  const isSaved = savedIds.has(id);
+  try {
+    if (isSaved) { await apiFetch('/api/saved/'+id,{method:'DELETE'}); savedIds.delete(id); document.getElementById('detailWishBtn').textContent='Save item'; }
+    else { await apiFetch('/api/saved/'+id,{method:'POST'}); savedIds.add(id); document.getElementById('detailWishBtn').textContent='❤️ Saved'; showToast('Saved! 💖'); }
+    document.getElementById('wcount').textContent = savedIds.size;
+  } catch(e) {}
+}
+
+function selectDur(el, dur) {
+  document.querySelectorAll('.dur-chip').forEach(c => c.classList.remove('active'));
+  el.classList.add('active'); selectedDur = dur;
+}
+
+/* ═══════════════════════════════════════════════════
+   SOCKET.IO — real-time chat
+═══════════════════════════════════════════════════ */
+function initSocket() {
+  if (typeof io === 'undefined') return; // socket.io not loaded yet
+  socket = io(API, { auth: { token: authToken } });
+  socket.on('message', (msg) => {
+    const msgs = document.getElementById('chatMsgs');
+    if (!msgs) return;
+    const cls = msg.sender_id === currentUser?.id ? 'me' : 'them';
+    msgs.innerHTML += `<div class="msg ${cls}">${escHtml(msg.content)}<div class="msg-time">${formatTime(msg.created_at)}</div></div>`;
+    msgs.scrollTop = msgs.scrollHeight;
+  });
+}
+
+function openChat() {
+  if (!currentItem) return;
+  const isRent = currentItem.listing_type === 'rent';
+  document.getElementById('chatWith').textContent = currentItem.display_name;
+  document.getElementById('chatMsgs').innerHTML = `<div class="msg them">${isRent ? `Hi! I'd like to rent "${escHtml(currentItem.title)}" for ${selectedDur}. Available?` : `Hi! Is "${escHtml(currentItem.title)}" still available?`}</div>`;
+  document.getElementById('chatPanel').classList.add('open');
+  if (socket && currentItem.user_id) {
+    socket.emit('join_chat', { listingId: currentItem.id, withUserId: currentItem.user_id });
+  }
+  closeDetail();
+}
+function closeChat() { document.getElementById('chatPanel').classList.remove('open'); }
+
+async function sendMsg() {
+  const inp = document.getElementById('chatInput');
+  const txt = inp.value.trim(); if (!txt || !currentItem) return;
+  inp.value = '';
+  // Optimistic UI
+  const msgs = document.getElementById('chatMsgs');
+  msgs.innerHTML += `<div class="msg me">${escHtml(txt)}<div class="msg-time">Just now</div></div>`;
+  msgs.scrollTop = msgs.scrollHeight;
+  // Send via Socket.io (real-time) with REST fallback
+  if (socket?.connected && currentItem.user_id) {
+    socket.emit('send_message', { listingId: currentItem.id, receiverId: currentItem.user_id, content: txt });
+  } else if (currentItem.user_id) {
+    try {
+      await apiFetch('/api/messages/' + currentItem.id, {
+        method: 'POST',
+        body: JSON.stringify({ receiverId: currentItem.user_id, content: txt }),
+      });
+    } catch (e) { showToast('Message failed to send.'); }
+  }
+}
+
+/* ═══════════════════════════════════════════════════
+   UTILS
+═══════════════════════════════════════════════════ */
+function escHtml(s) {
+  if (!s) return '';
+  return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+function formatTime(iso) {
+  if (!iso) return '';
+  const d = new Date(iso);
+  return d.toLocaleTimeString([], { hour:'2-digit', minute:'2-digit' });
+}
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2400);
+}
+
+/* ═══════════════════════════════════════════════════
+   BOOT
+═══════════════════════════════════════════════════ */
+if (authToken) {
+  enterApp();
+} else {
+  window.addEventListener('load', () => setTimeout(initGoogleSignIn, 400));
+}
+</script>
+</body>
+</html>
